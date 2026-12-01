@@ -59,7 +59,7 @@ clone_repo() {
     (cd "$repo_path" && bash setup.sh)
   fi
 
-  if [[ "$repo_name" == "watson-sak-frontend" || "$repo_name" == "watson-sok" ]]; then
+  if [[ "$repo_name" == "watson-sak-frontend" || "$repo_name" == "watson-sok" || "$repo_name" == "watson-guide" ]]; then
     echo -e "  ${YELLOW}📦${NC} Installerer frontend-avhengigheter..."
     (cd "$repo_path" && pnpm install --frozen-lockfile)
   fi
