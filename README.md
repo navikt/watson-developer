@@ -146,6 +146,36 @@ kombineres i valgfri rekkefølge. Ugyldige filtre avslutter med en feilmelding.
 
 ---
 
+## Lokale adresser
+
+Når Tilt kjører, finner du alt her. Tilt UI viser også om hver tjeneste er oppe.
+
+### Apper (for designere og andre som vil se løsningen)
+
+| App                 | Adresse                                        | Hva                                          |
+| ------------------- | ---------------------------------------------- | -------------------------------------------- |
+| Watson Sak          | [localhost:5174](http://localhost:5174)        | Saksbehandling av kontrollsaker              |
+| Watson Søk          | [localhost:5173](http://localhost:5173)        | Oppslag på personer                          |
+| Watson Guide        | [localhost:5175](http://localhost:5175)        | Veiledninger for Watson                      |
+| Tilt UI             | [localhost:10350](http://localhost:10350)      | Status, logger og restart av alle tjenester  |
+
+Hvilken bruker du er logget inn som i Watson Sak, styres av `BRUKERPROFIL`. Se
+[Lokal ledervisning](#lokal-ledervisning).
+
+### Backend og infrastruktur
+
+| Tjeneste                    | Adresse                                                                          |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| watson-admin-api            | [localhost:8080/swagger-ui](http://localhost:8080/swagger-ui/index.html), [health](http://localhost:8080/actuator/health) |
+| nav-persondata-api          | [localhost:8081/actuator/health](http://localhost:8081/actuator/health)          |
+| watson-pdfgen               | [localhost:8082/internal/is_ready](http://localhost:8082/internal/is_ready)      |
+| watson-gotenberg            | [localhost:8083/health](http://localhost:8083/health)                            |
+| mock-oauth2-server          | [localhost:8090](http://localhost:8090)                                          |
+| WireMock (nav-persondata-api) | [localhost:7164/__admin/mappings](http://localhost:7164/__admin/mappings)      |
+| PostgreSQL                  | `localhost:5432`                                                                 |
+
+---
+
 ## Lokal ledervisning
 
 I `watson-sak-frontend` kan lederoversikten startes direkte med mockdata:
