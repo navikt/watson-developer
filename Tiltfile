@@ -121,6 +121,22 @@ local_resource(
     labels=['frontend'],
 )
 
+# watson-guide er en statisk veiledning uten backendavhengigheter.
+# Manuell restart via Tilt UI eller: tilt trigger watson-guide
+local_resource(
+    'watson-guide',
+    serve_cmd='cd repos/watson-guide && pnpm install --frozen-lockfile && pnpm dev --port 5175 --strictPort',
+    readiness_probe=probe(
+        http_get=http_get_action(port=5175, path='/'),
+        period_secs=5,
+        failure_threshold=15,
+    ),
+    links=[
+        link('http://localhost:5175', 'Watson Guide'),
+    ],
+    labels=['frontend'],
+)
+
 # pdfgenrs publiseres bare for linux/amd64. På Mac med Apple Silicon kjører Docker imaget med emulering.
 local_resource(
     'watson-pdfgen',
