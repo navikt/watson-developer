@@ -44,10 +44,11 @@ Watson-spesifikt innhold: agenten `vaktmester`, skillene
 `aha-oppgave`, `analytics-taxonomy`, `explain-diff-html`, `repo-activity-research`,
 `unleash-feature-toggle`, `watson-setup`, og extensionen `auto-format`.
 
-Endre Watson-spesifikt innhold i `navikt/watson-agentpakke`, ikke her. Kjør
-`./sync.sh` i en vanlig terminal utenfor cplt-sandboxen for å hente
-oppdateringer. Skriptet kjører `nav-pilot sync --apply --force` til slutt, men
-hopper over det inne i sandboxen (hooks og extensions kan ikke skrives der).
+Endre Watson-spesifikt innhold i `navikt/watson-agentpakke`, ikke her.
+`./sync.sh` sjekker til slutt om agentpakka har en ny versjon, uten å skrive
+noe. Oppdater på en egen branch i en vanlig terminal utenfor cplt-sandboxen
+med `nav-pilot sync --repo --apply` (hooks og extensions kan ikke skrives inne
+i sandboxen), og lag en PR.
 
 ## Plattform og autentisering
 
