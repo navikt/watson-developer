@@ -1,9 +1,9 @@
 {
   "collection": "watson-agentpakke",
-  "version": "2026.11.26-212607-aa4bfa8",
+  "version": "2026.11.28-220606-c3e85e1",
   "scope": "repo",
   "source_repo": "navikt/watson-agentpakke",
-  "source_sha": "c40ea0fe41c64e1ec520e54a4aea743671c026ef",
+  "source_sha": "5bf1099781262785e77a071b3ec235e65083b821",
   "installed_at": "2026-11-18T12:56:33Z",
   "files": [
     {
@@ -35,8 +35,9 @@
     },
     {
       "path": ".github/agents/nav-pilot.agent.md",
-      "hash": "2be174bb6e53853b",
-      "revision": "c40ea0fe41c64e1ec520e54a4aea743671c026ef"
+      "hash": "039feff365ffe2c3",
+      "revision": "5bf1099781262785e77a071b3ec235e65083b821",
+      "base_hash": "039feff365ffe2c3"
     },
     {
       "path": ".github/agents/research.agent.md",
@@ -140,6 +141,10 @@
       "hash": "3829d8b32cac8b70"
     },
     {
+      "path": ".github/instructions/sporsmal-til-brukeren.instructions.md",
+      "hash": "2bf4cd5ddfe061e2"
+    },
+    {
       "path": ".github/instructions/testing-kotlin.instructions.md",
       "hash": "183e7a28acecdbb5"
     },
@@ -185,8 +190,8 @@
     },
     {
       "path": ".github/skills/aha-oppgave/",
-      "hash": "5afacc31d4761b2d",
-      "revision": "cf73ce274ccc7467cf21fc4722b5a962fcfa8264"
+      "hash": "e81a0f153b0e49c0",
+      "revision": "5bf1099781262785e77a071b3ec235e65083b821"
     },
     {
       "path": ".github/skills/ai-news-research/",

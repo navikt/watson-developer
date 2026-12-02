@@ -1,7 +1,7 @@
 {
   "contractVersion": "1",
   "source": "navikt/watson-agentpakke",
-  "sha": "c40ea0fe41c64e1ec520e54a4aea743671c026ef",
+  "sha": "5bf1099781262785e77a071b3ec235e65083b821",
   "items": {
     "accessibility": "instruction",
     "aha-oppgave": "skill",
