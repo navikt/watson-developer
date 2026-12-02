@@ -119,6 +119,12 @@ Ikke legg til Kotlin-, TypeScript- eller Java-filer her. Applikasjonene bor i si
 - Opprett bare branch i repoer som faktisk endres
 - Commit underveis. Ikke samle alt i én stor commit
 
+### Brukerveiledningen i watson-guide
+
+Når en endring gjør noe brukerne ser eller gjør annerledes (ny funksjon, endret flyt, ny tekst, ny historikkhendelse), sjekk om `repos/watson-guide` beskriver det. Oppdater guiden i en egen PR hvis den blir feil eller mangler noe. Si det til brukeren hvis du lar være, og hvorfor.
+
+Guiden skal ikke merges før endringen er ute i produksjon. Skriv det i PR-beskrivelsen.
+
 ### Pull requests
 
 - Opprett én pull request i hvert repo som er endret, etter at lokal verifisering er fullført.
