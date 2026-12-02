@@ -135,4 +135,18 @@ else
   fi
 fi
 
+echo ""
+echo "🤖 Agentpakke"
+if [[ -n "${__CPLT_WRAPPED:-}" ]]; then
+  # Hooks og extensions kan ikke skrives inne i sandboxen.
+  echo -e "  ${YELLOW}⟳${NC} Hopper over i cplt-sandboxen. Kjør ./sync.sh i en vanlig terminal for å oppdatere agentpakka"
+elif ! command -v nav-pilot >/dev/null 2>&1; then
+  echo -e "  ${YELLOW}⚠${NC}  nav-pilot er ikke installert. Kan ikke oppdatere agentpakka"
+elif (cd "$ROOT_REPO_DIR" && nav-pilot sync --apply --force); then
+  echo -e "  ${GREEN}✓${NC} Oppdatert"
+else
+  echo -e "  ${YELLOW}⚠${NC}  Kunne ikke oppdatere agentpakka. Kjør nav-pilot sync --apply --force i en vanlig terminal"
+fi
+
+echo ""
 echo "✅ Alle repoer er oppdatert!"

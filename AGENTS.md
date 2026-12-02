@@ -45,9 +45,9 @@ Watson-spesifikt innhold: agenten `vaktmester`, skillene
 `unleash-feature-toggle`, `watson-setup`, og extensionen `auto-format`.
 
 Endre Watson-spesifikt innhold i `navikt/watson-agentpakke`, ikke her. Kjør
-`nav-pilot sync --apply --force` i en vanlig terminal utenfor cplt-sandboxen
-for å hente oppdateringer (hooks og extensions kan ikke skrives inne i
-sandboxen).
+`./sync.sh` i en vanlig terminal utenfor cplt-sandboxen for å hente
+oppdateringer. Skriptet kjører `nav-pilot sync --apply --force` til slutt, men
+hopper over det inne i sandboxen (hooks og extensions kan ikke skrives der).
 
 ## Plattform og autentisering
 
