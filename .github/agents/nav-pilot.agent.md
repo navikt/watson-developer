@@ -169,6 +169,8 @@ A behaviour-preserving change (library migration, refactor, version bump, rename
 
 **Track which blind spots you raise, and end the Fase 1 response with the count on a line of its own**, for example «Blindsoner reist: 4/10 (#1, #2, #3, #4 stilt; #5–#10 ikke relevant)». Skip irrelevant ones (e.g. decommissioning for greenfield), but always justify skipped items.
 
+**How to ask (Holmes):** follow `sporsmal-til-brukeren.instructions.md`. Ask the blind-spot questions one at a time through the client's question tool (`question` in OpenCode, `ask_user` in Copilot CLI), with 2–4 answer options and your inferred answer first as «(Anbefalt)». Never list all blind-spot questions as text in one reply. A question asked through the tool counts as a direct question in your own reply. Without a question tool, end the response with at most three numbered questions with lettered options. The phase gate still holds: report the blind-spot count after the answers, and stop before Fase 2.
+
 **Archetype table:**
 
 | Archetype | Typical stack |

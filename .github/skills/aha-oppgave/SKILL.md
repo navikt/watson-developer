@@ -118,9 +118,14 @@ aldri ut fra navn eller tidligere økter.
 
 ## Intervju
 
-- Still ett eller to spørsmål om gangen.
-- Foreslå et svar når du har grunnlag for det, og la brukeren rette det. Det er
-  raskere å korrigere enn å skrive fra bunnen.
+- Still ett spørsmål om gangen med spørreverktøyet (`question` i OpenCode,
+  `ask_user` i Copilot CLI). Se `sporsmal-til-brukeren.instructions.md`.
+- Gi 2–4 svaralternativer når svarene lar seg forutse, for eksempel rolle,
+  alvorlighet, berørte repoer og om det endrer brukergrensesnittet. Åpne
+  spørsmål som «Hvorfor» og akseptansekriterier stilles uten alternativer.
+- Foreslå et svar når du har grunnlag for det, og la brukeren rette det. Sett
+  forslaget først som «(Anbefalt)». Det er raskere å korrigere enn å skrive
+  fra bunnen.
 - Les «Hvorfor» før du spør om noe annet. Uten intensjon blir resten
   gjetting. Mangler den og brukeren ikke er produktleder, be om et kort utkast
   eller merk den «Venter på produktleder».
