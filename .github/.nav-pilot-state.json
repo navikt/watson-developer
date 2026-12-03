@@ -3,7 +3,7 @@
   "version": "2026.11.28-220606-c3e85e1",
   "scope": "repo",
   "source_repo": "navikt/watson-agentpakke",
-  "source_sha": "6c7e6d2b7e268a92fda2a7af98bbc4f9863e4c10",
+  "source_sha": "c4fbe027926a515c0d807e19478071d3abbb75f7",
   "installed_at": "2026-11-18T12:56:33Z",
   "files": [
     {
@@ -61,11 +61,6 @@
       "hash": "ed6834d9f84c2d53",
       "revision": "6c7e6d2b7e268a92fda2a7af98bbc4f9863e4c10",
       "base_hash": "472be828c3328731"
-    },
-    {
-      "path": ".github/agents/vaktmester.agent.md",
-      "hash": "0177ddfbe6c2a623",
-      "revision": "cf73ce274ccc7467cf21fc4722b5a962fcfa8264"
     },
     {
       "path": ".github/agents/worker.agent.md",
