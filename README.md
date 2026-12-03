@@ -25,6 +25,8 @@ Inngangsport og utviklermiljø for **Team Holmes** sin Watson-portefølje.
 
 ## Kom i gang
 
+> **Designer eller ikke-utvikler?** Les [Kom i gang uten å kode](docs/onboarding/uten-kode.md).
+
 Kjør dette i Terminal på Macen din:
 
 ```bash
@@ -265,6 +267,7 @@ watson-developer/
 | [docs/arkitektur/](docs/arkitektur/README.md)                  | Systemkart, autentisering og dataflyt            |
 | [docs/domene/ordbok.md](docs/domene/ordbok.md)                 | Domenebegreper og forkortelser                   |
 | [docs/onboarding/sjekkliste.md](docs/onboarding/sjekkliste.md) | Sjekkliste for nye utviklere                     |
+| [docs/onboarding/uten-kode.md](docs/onboarding/uten-kode.md)   | Kom i gang for designere og andre som ikke koder |
 
 ---
 
