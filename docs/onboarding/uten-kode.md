@@ -20,23 +20,45 @@ Se etter en liten hval øverst til høyre i menylinjen på Macen.
 Docker kan be deg logge inn. **Ikke logg inn.** Lukk vinduet eller trykk
 «Skip». Docker virker helt fint uten.
 
-### 2. Start Watson
+### 2. Gå til watson-developer-mappen
 
-1. Åpne appen **iTerm** (`⌘ + mellomrom`, skriv `iTerm`, Enter).
-2. Skriv dette og trykk Enter:
+Åpne appen **iTerm** (`⌘ + mellomrom`, skriv `iTerm`, Enter). Gå til mappen
+der `watson-developer` ligger. Den ligger ofte på ett av disse stedene:
+
+```bash
+cd ~/code/nav/holmes/watson/watson-developer
+cd ~/code/watson-developer
+cd ~/watson-developer
+```
+
+Prøv én linje om gangen. Får du `no such file or directory`, prøv neste. Finner
+du ikke mappen, spør en utvikler. Resten av guiden går ut fra at du står i
+denne mappen.
+
+### 3. Hent nyeste versjon
+
+Gjør dette **hver gang** før du starter. Da får du det siste utviklerne har
+laget, og du slipper feil som allerede er fikset:
+
+```bash
+./sync.sh
+```
+
+### 4. Start Watson
+
+1. Skriv dette og trykk Enter:
 
    ```bash
-   cd ~/code/nav/holmes/watson/watson-developer
    ./start
    ```
 
-3. Du får spørsmål om hvilken bruker du vil være i Watson Sak. Skriv tallet
+2. Du får spørsmål om hvilken bruker du vil være i Watson Sak. Skriv tallet
    ved siden av den du vil ha, og trykk Enter. Usikker? Velg 1.
 
 La dette vinduet stå åpent så lenge du bruker Watson. Lukker du det, stopper
 alt.
 
-### 3. Vent til alt er grønt
+### 5. Vent til alt er grønt
 
 Åpne [Tilt](http://localhost:10350) i nettleseren. Tilt viser alle delene av
 Watson. Vent til alle er grønne. Første gang kan det ta flere minutter, etterpå
@@ -44,7 +66,7 @@ går det raskere.
 
 Er noe rødt etter noen minutter? Se [Når noe ikke virker](#når-noe-ikke-virker).
 
-### 4. Åpne appene
+### 6. Åpne appene
 
 | App          | Lenke                                     | Hva det er                          |
 | ------------ | ----------------------------------------- | ----------------------------------- |
@@ -55,7 +77,9 @@ Er noe rødt etter noen minutter? Se [Når noe ikke virker](#når-noe-ikke-virke
 
 All data er testdata. Ingen ekte personer.
 
-### 5. Stopp når du er ferdig
+Lenker i iTerm åpner du ved å holde inne `⌘` og trykke på dem.
+
+### 7. Stopp når du er ferdig
 
 Gå til iTerm-vinduet der Watson kjører og trykk `Ctrl + C`.
 
@@ -66,7 +90,7 @@ Gå til iTerm-vinduet der Watson kjører og trykk `Ctrl + C`.
 2. Skriv:
 
    ```bash
-   cd ~/code/nav/holmes/watson/watson-developer
+   cd <mappen fra steg 2>
    nav-pilot
    ```
 
@@ -83,7 +107,7 @@ endring. Da havner endringen i et forslag som en utvikler ser over før den går
 videre. Slik ødelegger du ingenting ved et uhell.
 
 - Si for eksempel: «Lag en PR med denne endringen».
-- Send lenken til PR-en i `#team-holmes` på Slack, eller direkte til en
+- Send lenken til PR-en i `#baker-street` på Slack, eller direkte til en
   utvikler.
 - Ikke be agenten om å merge, deploye eller slette noe.
 
@@ -92,7 +116,7 @@ videre. Slik ødelegger du ingenting ved et uhell.
 Agenten bruker tillegg (MCP-er) for å snakke med Figma, Aha! og lignende. Sier
 agenten at en MCP ikke virker, må du som regel logge inn på nytt:
 
-1. Skriv `/mcps` i agenten og trykk Enter.
+1. Skriv `/mcp` i agenten og trykk Enter.
 2. Velg den MCP-en som sier at den trenger innlogging.
 3. Logg inn i nettleseren som åpner seg, og gå tilbake til iTerm.
 
@@ -105,7 +129,7 @@ agenten at en MCP ikke virker, må du som regel logge inn på nytt:
 | Én ting er rød i Tilt                           | Trykk på den, og så på sirkelpila (↻) for å starte den på nytt.                                              |
 | «Port is already in use» eller lignende         | Watson kjører kanskje allerede i et annet vindu. Lukk det med `Ctrl + C` og kjør `./start` på nytt.          |
 | Watson ser gammelt ut                           | Stopp med `Ctrl + C`, kjør `./sync.sh` for å hente nyeste versjon, og så `./start`.                          |
-| Fortsatt fast                                   | Be agenten: «Kjør scripts/doctor.sh og forklar hva som er galt». Eller spør i `#team-holmes`.                |
+| Fortsatt fast                                   | Be agenten: «Kjør scripts/doctor.sh og forklar hva som er galt». Eller spør i `#baker-street`.                |
 | Alt annet                                       | Omstart av Macen løser overraskende mye. Husk å starte Docker etterpå.                                       |
 
 ## Ord du kan møte
@@ -119,3 +143,4 @@ agenten at en MCP ikke virker, må du som regel logge inn på nytt:
 | Branch       | En egen kopi av koden der du kan endre uten å påvirke andre.          |
 | Pull request | Et forslag til endring som en utvikler ser over før det tas i bruk.   |
 | nav-pilot    | KI-agenten du snakker med i terminalen.                               |
+| Utvikler     | Svært sentral person som kan løse alle problemene dine.               |
