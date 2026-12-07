@@ -1,9 +1,9 @@
 {
   "collection": "watson-agentpakke",
-  "version": "2026.11.28-220606-c3e85e1",
+  "version": "2026.12.07-102229-bbe707e",
   "scope": "repo",
   "source_repo": "navikt/watson-agentpakke",
-  "source_sha": "c4fbe027926a515c0d807e19478071d3abbb75f7",
+  "source_sha": "81ff6b3447fb489a928df28afda5a1239c7fbab9",
   "installed_at": "2026-11-18T12:56:33Z",
   "files": [
     {
@@ -409,8 +409,8 @@
     },
     {
       "path": ".github/skills/watson-setup/",
-      "hash": "40a5470a29898853",
-      "revision": "8bd9a93a7c3dc60b13923e4f49a8e7dbb4195014"
+      "hash": "d24cd43649958414",
+      "revision": "81ff6b3447fb489a928df28afda5a1239c7fbab9"
     },
     {
       "path": ".github/skills/web-design-reviewer/",
