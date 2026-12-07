@@ -20,10 +20,21 @@ cd watson-developer
 ```
 
 `xcode-select --install` trengs bare på en helt ny Mac. Uten Xcode Command
-Line Tools åpner `git clone` en installasjonsdialog i stedet for å klone. Skriptet installerer Homebrew, git,
-gh og agenten du velger, logger deg inn på GitHub og starter agenten. Be
-agenten kjøre skillen `watson-setup`. Bruk `./scripts/bootstrap.sh --no-start`
-hvis du ikke vil starte agenten med en gang.
+Line Tools åpner `git clone` en installasjonsdialog i stedet for å klone.
+
+Skriptet gjør alt som krever tilganger utenfor cplt-sandboxen:
+
+1. Installerer Homebrew, git, gh og agenten du velger, og logger deg inn på GitHub.
+2. Kjører `doctor.sh`, som installerer resten av verktøyene, starter Docker
+   Desktop og setter opp tilgang til GitHub Packages.
+3. Kjører `setup-harness.sh`, `clone-repos.sh` og `setup-kind.sh`.
+4. Starter agenten.
+
+Be agenten kjøre skillen `watson-setup`. Den sjekker at alt er på plass.
+Bruk `./scripts/bootstrap.sh --no-start` hvis du ikke vil starte agenten med en gang.
+
+Skriptet kan be om passord eller åpne nettleseren underveis (Homebrew,
+`gh auth login` og `gh auth refresh -s read:packages`).
 
 ### Velg agent
 
@@ -56,16 +67,29 @@ MCP-serverne ikke satt opp.
 | [tilt](https://docs.tilt.dev/install.html)                           | `brew install tilt`                 | Lokal utviklingsserver                                        |
 | [kubectl](https://kubernetes.io/docs/tasks/tools/)                   | `brew install kubectl`              | Kubernetes-klient                                             |
 | [gcloud](https://cloud.google.com/sdk/docs/install)                  | se lenke                            | GCP-autentisering og secrets                                  |
+| [naisdevice](https://doc.nais.io/operate/naisdevice/)                | `brew tap nais/tap && brew trust nais/tap && brew install naisdevice` | Tilgang til Nais-klustre        |
+| [nais CLI](https://doc.nais.io/operate/cli/)                         | `brew install nais` (fra `nais/tap`) | Nais-kommandoer fra terminalen                               |
 | [k9s](https://k9scli.io/topics/install/)                             | `brew install k9s`                  | Kubernetes dashboard (valgfritt)                              |
 | Java 21                                                              | `brew install --cask temurin@21`    | watson-admin-api, nav-persondata-api                          |
-| Node.js LTS                                                          | `brew install node`                 | watson-sak-frontend, watson-sok                               |
-| [pnpm](https://pnpm.io/installation)                                 | `corepack enable`                   | Pakkebehandler for frontend                                   |
+| Node.js LTS                                                          | `brew install n`, så `n lts` med `N_PREFIX=$HOME/n` | watson-sak-frontend, watson-sok               |
+| [pnpm](https://pnpm.io/installation)                                 | `npm install -g corepack && corepack enable` | Pakkebehandler for frontend                          |
 | Python 3.11+                                                         | `brew install python@3.12`          | `tomllib` — leser/oppdaterer cplt-config i setup-harness.sh   |
+| Tilgang til GitHub Packages                                          | `./scripts/setup-npm-auth.sh`       | `@navikt`-pakker, blant annet fnr-guard                       |
 
-Kjør `./scripts/doctor.sh` for å se hva som mangler — skriptet installerer
-manglende verktøy automatisk med Homebrew (`corepack enable` for pnpm) der det
-er mulig, og faller tilbake til å vise installasjonskommandoen hvis Homebrew
-ikke er tilgjengelig eller installasjonen feiler.
+Kjør `./scripts/doctor.sh` i en vanlig terminal for å installere det som mangler.
+Skriptet bruker Homebrew og legger nødvendige linjer i `~/.zshrc`:
+
+- `N_PREFIX="$HOME/n"`, slik at `n` installerer Node uten `sudo`
+- `$(brew --prefix python@3.12)/libexec/bin` først i PATH, fordi macOS har
+  python3 3.9 i `/usr/bin`
+- `NODE_AUTH_TOKEN` fra `gh auth token`
+
+Node 25 og nyere har ikke corepack med, så doctor installerer det med npm.
+
+`setup-npm-auth.sh` legger `//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}`
+i `~/.npmrc` og gir gh-tokenet scopet `read:packages`. Tokenet lagres ikke i
+klartekst. Har `~/.npmrc` allerede et token for `npm.pkg.github.com`, byttes
+det ut, og den gamle filen tas vare på som backup.
 
 ---
 
@@ -113,6 +137,8 @@ i en vanlig terminal for å få tools auto-installert, eller installer manuelt.
 
 Kloner alle repoer i porteføljen til `repos/`.
 Idempotent — kjør igjen for å oppdatere eksisterende repoer med `git pull`.
+Kloning må skje i en vanlig terminal. cplt-sandboxen stopper `git clone`,
+men oppdatering av repoer som allerede finnes, virker i sandboxen.
 
 ### 4. Opprett kind-kluster
 

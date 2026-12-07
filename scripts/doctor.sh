@@ -46,7 +46,9 @@ resolve_agent() {
     elif [[ -n "${WATSON_AGENT:-}" ]]; then
         AGENT="$WATSON_AGENT"
     elif [[ -f "$agent_file" ]]; then
-        IFS= read -r AGENT < "$agent_file" || AGENT=""
+        # cplt-sandboxen kan nekte lesing av filen. Faller da tilbake til opencode.
+        IFS= read -r AGENT 2>/dev/null < "$agent_file" || AGENT=""
+        [[ -n "$AGENT" ]] || AGENT="opencode"
     else
         AGENT="opencode"
     fi
@@ -95,6 +97,19 @@ brew_install() {
     fi
     rm -f "$log_file"
     return $status
+}
+
+# Legger en linje til i ~/.zshrc hvis den ikke finnes fra før. Kjører ikke i
+# sandboxen, som ikke har skrivetilgang til hjemmekatalogen.
+add_to_zshrc() {
+    local line="$1"
+    local zshrc="$HOME/.zshrc"
+    [[ -z "${__CPLT_WRAPPED:-}" ]] || return 1
+    touch "$zshrc"
+    if ! grep -Fqx "$line" "$zshrc"; then
+        printf '\n%s\n' "$line" >> "$zshrc"
+        info "La til i ~/.zshrc: $line"
+    fi
 }
 
 check_cmd() {
@@ -172,11 +187,21 @@ check_java_version() {
 
 check_node_lts() {
     if ! command -v node &>/dev/null; then
-        if brew_install "node" && command -v node &>/dev/null; then
-            ok "node auto-installert — verifiserer versjon"
+        # n med N_PREFIX=~/n installerer Node uten sudo, og setup-harness.sh
+        # finner ~/n og gir sandboxen lesetilgang dit.
+        export N_PREFIX="${N_PREFIX:-$HOME/n}"
+        export PATH="$N_PREFIX/bin:$PATH"
+        if [[ -z "${__CPLT_WRAPPED:-}" ]] && { command -v n &>/dev/null || brew_install "n"; }; then
+            add_to_zshrc 'export N_PREFIX="$HOME/n"'
+            add_to_zshrc 'export PATH="$N_PREFIX/bin:$PATH"'
+            info "Installerer Node LTS med n i $N_PREFIX..."
+            n lts &>/dev/null || true
+        fi
+        if command -v node &>/dev/null; then
+            ok "node auto-installert i $N_PREFIX — verifiserer versjon"
             INSTALLED=$((INSTALLED + 1))
         else
-            fail "node er ikke installert — brew install node"
+            fail "node er ikke installert — brew install n, sett N_PREFIX=\$HOME/n og kjør n lts"
             return
         fi
     fi
@@ -189,33 +214,62 @@ check_node_lts() {
     fi
 }
 
-check_python_version() {
-    if ! command -v python3 &>/dev/null; then
-        if brew_install "python@3.12"; then
-            # python@3.12 er keg-only i Homebrew og legger ikke nødvendigvis en
-            # uversjonert `python3` på PATH. Let eksplisitt etter formelens binærkatalog.
-            local brew_py_prefix
-            brew_py_prefix="$(brew --prefix python@3.12 2>/dev/null || true)"
-            if [[ -n "$brew_py_prefix" && -d "$brew_py_prefix/libexec/bin" ]]; then
-                export PATH="$brew_py_prefix/libexec/bin:$PATH"
-            elif [[ -n "$brew_py_prefix" && -d "$brew_py_prefix/bin" ]]; then
-                export PATH="$brew_py_prefix/bin:$PATH"
-            fi
+check_pnpm() {
+    if command -v pnpm &>/dev/null; then
+        ok "pnpm $(pnpm --version)"
+        return
+    fi
+    if [[ -z "${__CPLT_WRAPPED:-}" ]] && command -v npm &>/dev/null; then
+        # Node 25 og nyere har ikke corepack med lenger
+        if ! command -v corepack &>/dev/null; then
+            info "Installerer corepack med npm..."
+            npm install -g corepack &>/dev/null || true
+            hash -r
         fi
-        if command -v python3 &>/dev/null; then
-            ok "python3 auto-installert — verifiserer versjon"
+        if command -v corepack &>/dev/null && corepack enable &>/dev/null && command -v pnpm &>/dev/null; then
+            ok "pnpm $(pnpm --version) — auto-installert (corepack enable)"
             INSTALLED=$((INSTALLED + 1))
-        else
-            fail "python3 er ikke installert (eller ikke på PATH etter installasjon) — brew install python@3.12, og sørg for at \$(brew --prefix python@3.12)/libexec/bin er på PATH"
             return
         fi
     fi
+    fail "pnpm er ikke installert — npm install -g corepack && corepack enable"
+}
+
+python_ok() {
+    command -v python3 &>/dev/null \
+        && python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null
+}
+
+check_python_version() {
+    if ! python_ok; then
+        # macOS har python3 3.9 i /usr/bin. Homebrew sin python@3.12 legger
+        # bare `python3.12` på PATH, så uversjonert `python3` må hentes fra
+        # libexec/bin, som også må først i PATH i ~/.zshrc.
+        local brew_py_prefix
+        brew_py_prefix="$(brew --prefix python@3.12 2>/dev/null || true)"
+        if [[ -z "$brew_py_prefix" || ! -d "$brew_py_prefix/libexec/bin" ]]; then
+            brew_install "python@3.12" || true
+            brew_py_prefix="$(brew --prefix python@3.12 2>/dev/null || true)"
+        fi
+        if [[ -n "$brew_py_prefix" && -d "$brew_py_prefix/libexec/bin" ]]; then
+            export PATH="$brew_py_prefix/libexec/bin:$PATH"
+            add_to_zshrc 'export PATH="$(brew --prefix python@3.12)/libexec/bin:$PATH"' || true
+        fi
+        if python_ok; then
+            ok "python3 fra Homebrew lagt først i PATH — verifiserer versjon"
+            INSTALLED=$((INSTALLED + 1))
+        fi
+    fi
+    if ! command -v python3 &>/dev/null; then
+        fail "python3 er ikke installert — brew install python@3.12, og legg \$(brew --prefix python@3.12)/libexec/bin først i PATH"
+        return
+    fi
     local version
     version=$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
-    if python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)'; then
+    if python_ok; then
         ok "python3 $version (≥3.11 ✓, kreves for tomllib i setup-harness.sh)"
     else
-        fail "python3 $version er for gammel — krever 3.11+ (for tomllib). brew install python@3.12"
+        fail "python3 $version er for gammel — krever 3.11+. Legg \$(brew --prefix python@3.12)/libexec/bin først i PATH i ~/.zshrc"
     fi
 }
 
@@ -323,6 +377,14 @@ echo ""
 echo -e "${BOLD}Docker:${NC}"
 check_cmd "docker" "brew install --cask docker" "docker" "true"
 if command -v docker &>/dev/null; then
+    if ! docker info &>/dev/null && [[ -z "${__CPLT_WRAPPED:-}" ]] && [[ -d "/Applications/Docker.app" ]]; then
+        info "Starter Docker Desktop og venter opptil 90 sekunder..."
+        open -a Docker || true
+        for _ in $(seq 1 45); do
+            docker info &>/dev/null && break
+            sleep 2
+        done
+    fi
     if docker info &>/dev/null; then
         ok "Docker kjører"
     else
@@ -348,6 +410,27 @@ check_agent
 
 echo ""
 echo -e "${BOLD}GCP og Kubernetes-administrasjon:${NC}"
+# nais/tap må være tappet og trusted før Homebrew installerer fra den
+nais_tap() {
+    [[ -z "${__CPLT_WRAPPED:-}" ]] && command -v brew &>/dev/null || return 1
+    brew tap nais/tap &>/dev/null && brew trust nais/tap &>/dev/null
+}
+if command -v nais &>/dev/null; then
+    ok "nais ($(command -v nais))"
+elif nais_tap && brew_install "nais/tap/nais" && command -v nais &>/dev/null; then
+    ok "nais ($(command -v nais)) — auto-installert"
+    INSTALLED=$((INSTALLED + 1))
+else
+    fail "nais er ikke installert — brew tap nais/tap && brew trust nais/tap && brew install nais"
+fi
+if [[ -d "/Applications/naisdevice.app" ]]; then
+    ok "naisdevice (/Applications/naisdevice.app)"
+elif nais_tap && brew_install "nais/tap/naisdevice" "true" && [[ -d "/Applications/naisdevice.app" ]]; then
+    ok "naisdevice — auto-installert"
+    INSTALLED=$((INSTALLED + 1))
+else
+    fail "naisdevice er ikke installert — brew tap nais/tap && brew trust nais/tap && brew install naisdevice"
+fi
 check_cmd "gcloud" "se https://cloud.google.com/sdk/docs/install" "google-cloud-sdk" "true"
 if command -v k9s &>/dev/null; then
     ok "k9s (valgfritt — installert)"
@@ -365,14 +448,7 @@ check_java_version
 echo ""
 echo -e "${BOLD}Frontend (Node/pnpm):${NC}"
 check_node_lts
-if command -v pnpm &>/dev/null; then
-    ok "pnpm $(pnpm --version)"
-elif command -v corepack &>/dev/null && corepack enable &>/dev/null && command -v pnpm &>/dev/null; then
-    ok "pnpm $(pnpm --version) — auto-installert (corepack enable)"
-    INSTALLED=$((INSTALLED + 1))
-else
-    fail "pnpm er ikke installert — corepack enable  (krever Node)"
-fi
+check_pnpm
 
 echo ""
 echo -e "${BOLD}MCP-servere:${NC}"
@@ -387,6 +463,16 @@ else
         done <<< "$mcp_missing"
     else
         fail "MCP-sjekken feilet. Kjør ./scripts/setup-mcp.sh --check --agent $AGENT for detaljer"
+    fi
+fi
+
+echo ""
+echo -e "${BOLD}GitHub Packages (npm):${NC}"
+if ! "$SCRIPT_DIR/setup-npm-auth.sh" --check; then
+    if [[ -z "${__CPLT_WRAPPED:-}" ]] && "$SCRIPT_DIR/setup-npm-auth.sh"; then
+        INSTALLED=$((INSTALLED + 1))
+    else
+        ERRORS=$((ERRORS + 1))
     fi
 fi
 

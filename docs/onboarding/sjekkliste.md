@@ -33,20 +33,21 @@ Manuell sjekkliste:
 - [ ] `tilt` — `brew install tilt`
 - [ ] `kubectl` — `brew install kubectl`
 - [ ] `gcloud` — [installer fra Google](https://cloud.google.com/sdk/docs/install)
+- [ ] naisdevice og `nais` — `brew tap nais/tap && brew trust nais/tap && brew install naisdevice nais`
 - [ ] `k9s` — `brew install k9s` (valgfritt, men anbefalt)
 - [ ] Java 21 — `brew install --cask temurin@21`
-- [ ] Node.js LTS — `brew install node`
-- [ ] pnpm — `corepack enable` (etter Node er installert)
+- [ ] Node.js LTS — `brew install n`, sett `export N_PREFIX="$HOME/n"` i `~/.zshrc` og kjør `n lts`
+- [ ] pnpm — `npm install -g corepack && corepack enable`
+- [ ] Python 3.11+ — `brew install python@3.12`, med `$(brew --prefix python@3.12)/libexec/bin` først i PATH
+- [ ] Tilgang til GitHub Packages — `./scripts/setup-npm-auth.sh`
 
 ---
 
 ## 📂 Lokal oppsett
 
 - [ ] Klon `watson-developer`: `git clone https://github.com/navikt/watson-developer.git`
-- [ ] Kjør `./scripts/bootstrap.sh` i en vanlig terminal
-- [ ] Sett opp MCP-serverne i `mcp-servere.txt`: `./scripts/setup-mcp.sh` (gjøres av bootstrap)
-- [ ] Klon alle Watson-repoer: `./scripts/clone-repos.sh`
-- [ ] Opprett kind-kluster: `./scripts/setup-kind.sh`
+- [ ] Kjør `./scripts/bootstrap.sh` i en vanlig terminal. Den installerer verktøy, setter opp MCP-servere og tilgang til GitHub Packages, kloner repoene og oppretter kind-klusteret
+- [ ] Be agenten kjøre skillen `watson-setup` for å sjekke oppsettet
 - [ ] Start lokalmiljøet: `./start`
 - [ ] Verifiser at [Tilt UI](http://localhost:10350) viser grønne ressurser
 - [ ] Verifiser at [Swagger UI](http://localhost:8080/swagger-ui/index.html) svarer

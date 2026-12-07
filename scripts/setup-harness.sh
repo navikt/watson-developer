@@ -39,7 +39,9 @@ resolve_agent() {
         AGENT="$WATSON_AGENT"
         AGENT_SOURCE="env"
     elif [[ -f "$agent_file" ]]; then
-        IFS= read -r AGENT < "$agent_file" || AGENT=""
+        # cplt-sandboxen kan nekte lesing av filen. Faller da tilbake til opencode.
+        IFS= read -r AGENT 2>/dev/null < "$agent_file" || AGENT=""
+        [[ -n "$AGENT" ]] || AGENT="opencode"
         AGENT_SOURCE="file"
     else
         AGENT="opencode"
@@ -63,6 +65,10 @@ fi
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
     fail "Dette scriptet støtter kun macOS"
+fi
+
+if [[ -n "${__CPLT_WRAPPED:-}" ]]; then
+    fail "Kjør setup-harness.sh i en vanlig terminal, ikke inne i cplt-sandboxen (skriptet endrer cplt-config og shell-oppsett)."
 fi
 
 if ! command -v brew &>/dev/null; then
@@ -149,8 +155,11 @@ else
     echo ""
     info "Kunne ikke detektere node version manager automatisk."
     info "Vanlige stier: ~/n (n), ~/.nvm (nvm), ~/.volta (volta), ~/.local/share/fnm (fnm)"
+    info "doctor.sh installerer Node med n i ~/n. Kjør setup-harness.sh på nytt etterpå for å gi sandboxen tilgang."
     echo ""
-    read -rp "  Sti til din node version manager (eller trykk Enter for å hoppe over): " NODE_PATH
+    if [[ -t 0 ]]; then
+        read -rp "  Sti til din node version manager (eller trykk Enter for å hoppe over): " NODE_PATH
+    fi
     if [[ -z "$NODE_PATH" ]]; then
         echo -e "  ${YELLOW}⟳${NC}  Hopper over — du kan legge til read-path manuelt i ~/.config/cplt/config.toml"
     else
@@ -237,6 +246,10 @@ WATSON_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # ~/.config/cplt/config.toml hvis du bevisst ønsker at agenten skal kunne
 # bruke kubectl/Tilt.
 READ_PATHS='["/Applications/Xcode.app", "'"$HOME"'/.gradle/gradle.properties"'
+# Agentvalget fra bootstrap.sh, slik at doctor.sh og setup-mcp.sh kan lese det i sandboxen
+if [[ -f "$HOME/.config/watson-developer/agent" ]]; then
+    READ_PATHS="$READ_PATHS, \"$HOME/.config/watson-developer/agent\""
+fi
 if [[ -n "$NODE_PATH" ]]; then
     READ_PATHS="$READ_PATHS, \"$NODE_PATH\""
 fi
