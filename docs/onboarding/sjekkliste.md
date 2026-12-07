@@ -40,6 +40,7 @@ Manuell sjekkliste:
 - [ ] pnpm — `npm install -g corepack && corepack enable`
 - [ ] Python 3.11+ — `brew install python@3.12`, med `$(brew --prefix python@3.12)/libexec/bin` først i PATH
 - [ ] Tilgang til GitHub Packages — `./scripts/setup-npm-auth.sh`
+- [ ] GPG-nøkkel for signerte commits, se [gpg-signering.md](gpg-signering.md)
 
 ---
 

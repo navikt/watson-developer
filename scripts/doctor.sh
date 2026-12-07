@@ -374,6 +374,10 @@ if command -v gh &>/dev/null; then
 fi
 
 echo ""
+echo -e "${BOLD}GPG-signering:${NC}"
+"$SCRIPT_DIR/setup-git-signing.sh" --status || warn "GPG-signering virker ikke. Kjør ./scripts/setup-git-signing.sh utenfor sandboxen"
+
+echo ""
 echo -e "${BOLD}Docker:${NC}"
 check_cmd "docker" "brew install --cask docker" "docker" "true"
 if command -v docker &>/dev/null; then
