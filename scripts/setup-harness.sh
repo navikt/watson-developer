@@ -243,7 +243,28 @@ fi
 if [[ -n "$JAVA_HOME_PATH" ]]; then
     READ_PATHS="$READ_PATHS, \"$JAVA_HOME_PATH\""
 fi
+# JDK-er installert av jenv/IntelliJ ligger her. Gradle toolchain-oppdagelse
+# leter i denne katalogen også når hoved-JDK-en kommer fra Homebrew.
+EXTRA_READ_PATHS=()
+if [[ -d "$HOME/Library/Java/JavaVirtualMachines" ]]; then
+    EXTRA_READ_PATHS+=("$HOME/Library/Java/JavaVirtualMachines")
+fi
+# Python fra python.org-installer (brukes bl.a. av MCP-oppsett og hjelpeskript)
+for py_version_dir in /Library/Frameworks/Python.framework/Versions/3.*; do
+    [[ -d "$py_version_dir" ]] || continue
+    EXTRA_READ_PATHS+=("$py_version_dir/Python" "$py_version_dir")
+done
+for extra_path in ${EXTRA_READ_PATHS[@]+"${EXTRA_READ_PATHS[@]}"}; do
+    READ_PATHS="$READ_PATHS, \"$extra_path\""
+done
 READ_PATHS="$READ_PATHS]"
+REQUIRED_READ="${READ_PATHS}"
+
+# rtk (token-sparende CLI-wrapper) skriver state hit
+WRITE_PATHS_JSON='"'"$WATSON_ROOT"'"'
+if command -v rtk &>/dev/null || [[ -d "$HOME/Library/Application Support/rtk" ]]; then
+    WRITE_PATHS_JSON="$WRITE_PATHS_JSON, \"$HOME/Library/Application Support/rtk\""
+fi
 
 # Config genereres/oppdateres av et Python-hjelpescript i stedet for shell
 # heredocs. tomllib (krever Python 3.11+) brukes til å *lese* og verifisere
@@ -265,10 +286,10 @@ READ_PATHS="$READ_PATHS]"
 #   prosjektroten), og en eventuell tidligere kubeconfig-lesetilgang (fra en
 #   tidligere versjon av dette scriptet) fjernes siden den ikke lenger gis
 #   automatisk — se begrunnelse ovenfor.
-FRESH_WRITE_PATHS='["'"$WATSON_ROOT"'"]'
+FRESH_WRITE_PATHS="[$WRITE_PATHS_JSON]"
 FRESH_CACHE_EXEC='["ms-playwright"]'
 PORTS_JSON='[5174]'
-REQUIRED_WRITE='["'"$WATSON_ROOT"'"]'
+REQUIRED_WRITE="[$WRITE_PATHS_JSON]"
 REQUIRED_PORTS='[5174]'
 LEGACY_KUBECONFIG_PATH="$HOME/.kube/config"
 
@@ -326,7 +347,7 @@ except ModuleNotFoundError:
 
 (config_file, fresh_read_raw, fresh_write_raw, fresh_cache_exec_raw,
  ports_raw, required_write_raw, required_ports_raw,
- legacy_kubeconfig_path, agent) = sys.argv[1:10]
+ legacy_kubeconfig_path, agent, required_read_raw) = sys.argv[1:11]
 
 config_file = Path(config_file)
 fresh_read = json.loads(fresh_read_raw)
@@ -335,6 +356,7 @@ fresh_cache_exec = json.loads(fresh_cache_exec_raw)
 ports = json.loads(ports_raw)
 required_write = json.loads(required_write_raw)
 required_ports = json.loads(required_ports_raw)
+required_read = json.loads(required_read_raw)
 
 # Stier fra en eventuell tidligere versjon av dette scriptet som skal fjernes
 # på migrering, siden de representerer bredere/utdatert tilgang enn det som
@@ -492,6 +514,7 @@ if not config_file.exists():
         f"localhost = {serialize_array([5173, 5174, 8080, 8081])}",
         "",
         "[sandbox]",
+        'preset = "full-trust"',
         f'agent = {json.dumps(agent)}',
         "validate = false",
         "yes = true",
@@ -504,13 +527,18 @@ if not config_file.exists():
         "allow_jvm_attach = true",
         "gradle_init = true",
         "allow_docker = true",
+        "allow_build_credentials = true",
         f"allow_cache_exec = {serialize_array(fresh_cache_exec)}",
         "",
         "[proxy]",
         "enabled = false",
         "",
         "[gh_guard]",
-        "enabled = false",
+        "enabled = true",
+        'mode = "audit"',
+        "scope_check = false",
+        "block_auth_token = false",
+        "allow_api_write = true",
         "",
         "[git_guard]",
         "enabled = false",
@@ -534,12 +562,15 @@ sandbox = data.get("sandbox", {})
 existing_read = list(allow.get("read", []))
 existing_write = list(allow.get("write", []))
 existing_ports = list(allow.get("ports", []))
-# Vi legger ikke lenger noe til i read automatisk (se begrunnelse ovenfor om
-# kubeconfig/cluster-admin-credentials), men fjerner fortsatt eventuelle
-# gamle, bredere read-tilganger fra tidligere versjoner av dette scriptet.
+# Detekterte read-stier (Xcode, gradle.properties, node, JDK, Python) legges
+# til hvis de mangler. Gamle, bredere read-tilganger (kubeconfig) fjernes.
 new_read = [p for p in existing_read if p not in LEGACY_READ_REMOVE]
 new_write = [p for p in existing_write if p not in LEGACY_WRITE_REMOVE]
 new_ports = list(existing_ports)
+
+for value in required_read:
+    if value not in new_read:
+        new_read.append(value)
 
 for value in required_write:
     if value not in new_write:
@@ -552,6 +583,7 @@ desired_allow = {
     "localhost": [5173, 5174, 8080, 8081],
 }
 desired_sandbox = {
+    "preset": "full-trust",
     "agent": agent,
     "validate": False,
     "allow_env_files": True,
@@ -564,10 +596,17 @@ desired_sandbox = {
     "allow_jvm_attach": True,
     "gradle_init": True,
     "allow_docker": True,
+    "allow_build_credentials": True,
     "allow_cache_exec": ["ms-playwright"],
 }
 desired_guards = {
-    "gh_guard": {"enabled": False},
+    "gh_guard": {
+        "enabled": True,
+        "mode": "audit",
+        "scope_check": False,
+        "block_auth_token": False,
+        "allow_api_write": True,
+    },
     "git_guard": {"enabled": False},
 }
 desired_proxy = {
@@ -652,7 +691,7 @@ PY
 set +e
 MERGE_RESULT="$("$PYTHON_BIN" "$MERGE_SCRIPT_FILE" \
     "$CONFIG_FILE" "$READ_PATHS" "$FRESH_WRITE_PATHS" "$FRESH_CACHE_EXEC" "$PORTS_JSON" \
-    "$REQUIRED_WRITE" "$REQUIRED_PORTS" "$LEGACY_KUBECONFIG_PATH" "$AGENT")"
+    "$REQUIRED_WRITE" "$REQUIRED_PORTS" "$LEGACY_KUBECONFIG_PATH" "$AGENT" "$REQUIRED_READ")"
 set -e
 rm -f "$MERGE_SCRIPT_FILE"
 trap - EXIT
