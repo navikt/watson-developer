@@ -56,7 +56,9 @@ resolve_agent() {
         AGENT="$WATSON_AGENT"
         AGENT_SOURCE="env"
     elif [[ -f "$agent_file" ]]; then
-        IFS= read -r AGENT < "$agent_file" || AGENT=""
+        # cplt-sandboxen kan nekte lesing av filen. Faller da tilbake til opencode.
+        IFS= read -r AGENT 2>/dev/null < "$agent_file" || AGENT=""
+        [[ -n "$AGENT" ]] || AGENT="opencode"
         AGENT_SOURCE="file"
     else
         AGENT="opencode"
@@ -233,6 +235,31 @@ export PATH="$(dirname "$AGENT_BIN"):$PATH"
 if ! ./scripts/setup-mcp.sh --missing-only --agent "$AGENT"; then
     echo -e "  ${YELLOW}⚠${NC}  Kunne ikke sette opp alle MCP-serverne for $AGENT. Kjør ./scripts/setup-mcp.sh i en vanlig terminal."
 fi
+
+# Alt under trenger tilganger cplt-sandboxen ikke gir (Homebrew, ~/.zshrc,
+# ~/.npmrc, cplt-config, git clone og ~/.kube/config). Derfor kjøres det her,
+# før agenten starter, og skillen watson-setup verifiserer bare resultatet.
+echo ""
+echo -e "${BOLD}Verktøy (doctor.sh):${NC}"
+./scripts/doctor.sh --agent "$AGENT" || fail "doctor.sh fant feil. Rett dem og kjør bootstrap.sh på nytt."
+
+# doctor.sh kan ha lagt Node i ~/n og Python i PATH. Les inn ~/.zshrc-oppsettet
+# for resten av skriptet.
+export N_PREFIX="${N_PREFIX:-$HOME/n}"
+export PATH="$N_PREFIX/bin:$(brew --prefix python@3.12 2>/dev/null || echo /nonexistent)/libexec/bin:$PATH"
+NODE_AUTH_TOKEN="$(gh auth token 2>/dev/null || true)"
+export NODE_AUTH_TOKEN
+
+# Etter doctor.sh, slik at cplt-config får lesetilgang til Node og JDK som nettopp ble installert
+./scripts/setup-harness.sh --agent "$AGENT"
+
+echo ""
+echo -e "${BOLD}Repoer:${NC}"
+./scripts/clone-repos.sh || fail "clone-repos.sh feilet. Rett feilen og kjør bootstrap.sh på nytt."
+
+echo ""
+echo -e "${BOLD}kind-kluster:${NC}"
+./scripts/setup-kind.sh || fail "setup-kind.sh feilet. Sjekk at Docker kjører og kjør bootstrap.sh på nytt."
 
 echo ""
 echo "┌────────────────────────────────────────────────────────────┐"

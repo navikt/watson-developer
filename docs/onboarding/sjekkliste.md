@@ -43,10 +43,8 @@ Manuell sjekkliste:
 ## 📂 Lokal oppsett
 
 - [ ] Klon `watson-developer`: `git clone https://github.com/navikt/watson-developer.git`
-- [ ] Kjør `./scripts/bootstrap.sh` i en vanlig terminal
-- [ ] Sett opp MCP-serverne i `mcp-servere.txt`: `./scripts/setup-mcp.sh` (gjøres av bootstrap)
-- [ ] Klon alle Watson-repoer: `./scripts/clone-repos.sh`
-- [ ] Opprett kind-kluster: `./scripts/setup-kind.sh`
+- [ ] Kjør `./scripts/bootstrap.sh` i en vanlig terminal. Den installerer verktøy, setter opp MCP-servere og tilgang til GitHub Packages, kloner repoene og oppretter kind-klusteret
+- [ ] Be agenten kjøre skillen `watson-setup` for å sjekke oppsettet
 - [ ] Start lokalmiljøet: `./start`
 - [ ] Verifiser at [Tilt UI](http://localhost:10350) viser grønne ressurser
 - [ ] Verifiser at [Swagger UI](http://localhost:8080/swagger-ui/index.html) svarer

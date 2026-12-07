@@ -100,7 +100,7 @@ Det endrer ikke brancher, arbeidsfiler eller globale Git-innstillinger.
 
 ## fnr-guard
 
-[fnr-guard](https://github.com/navikt/fnr-guard) stopper commits som inneholder gyldige fødselsnumre eller D-numre, i `watson-developer` og i alle repoene under `repos/`. `clone-repos.sh` og `sync.sh` installerer den. Den hentes som devDependency fra GitHub Packages, så `~/.npmrc` må ha et token med `read:packages` (se [fnr-guard-README](https://github.com/navikt/fnr-guard#før-du-starter-tilgang-til-github-packages)).
+[fnr-guard](https://github.com/navikt/fnr-guard) stopper commits som inneholder gyldige fødselsnumre eller D-numre, i `watson-developer` og i alle repoene under `repos/`. `clone-repos.sh` og `sync.sh` installerer den. Den hentes som devDependency fra GitHub Packages. `./scripts/setup-npm-auth.sh` setter opp tilgangen (kjøres av `bootstrap.sh` og `doctor.sh`).
 
 ```bash
 ./scripts/install-git-hooks.sh           # installer på nytt
@@ -238,6 +238,7 @@ watson-developer/
 ├── scripts/
 │   ├── clone-repos.sh
 │   ├── setup-kind.sh
+│   ├── setup-npm-auth.sh
 │   ├── sync-repos.sh
 │   ├── start.sh
 │   ├── start-sak-frontend.sh
