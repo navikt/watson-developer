@@ -58,14 +58,23 @@ if [[ "$STATUS_ONLY" == true ]]; then
         exit 0
     fi
     key="$(git config --global --get user.signingkey || true)"
-    if [[ -z "$key" ]] || ! "$GPG" --list-secret-keys "$key" &>/dev/null; then
-        err "user.signingkey mangler eller peker på en nøkkel som ikke finnes"
+    # Ikke sjekk nøkkelen med --list-secret-keys her: cplt-sandboxen sperrer
+    # trustdb, men tillater signering. Signeringstesten under avgjør.
+    if [[ -z "$key" ]]; then
+        err "user.signingkey mangler. Kjør ./scripts/setup-git-signing.sh utenfor sandboxen"
         exit 1
     fi
-    if echo test | "$GPG" --batch --pinentry-mode error --clearsign -u "$key" >/dev/null 2>&1; then
-        ok "GPG-signering virker"
+    if ! sign_error="$(echo test | "$GPG" --batch --pinentry-mode error --clearsign -u "$key" 2>&1 >/dev/null)"; then
+        # Uten passfrase i cache svarer gpg «No pinentry». Alt annet (utløpt
+        # nøkkel, manglende signeringsevne, ødelagt agent) er en reell feil.
+        if grep -q "No pinentry" <<<"$sign_error"; then
+            warn "Signering er satt opp, men passfrasen er ikke i cache. Første commit åpner pinentry-vinduet"
+        else
+            err "Signering med $key feiler: $(tail -n 1 <<<"$sign_error")"
+            exit 1
+        fi
     else
-        warn "Signering er satt opp, men passfrasen er ikke i cache. Første commit åpner pinentry-vinduet"
+        ok "GPG-signering virker"
     fi
     exit 0
 fi
@@ -138,7 +147,8 @@ set_if_missing tag.gpgsign true
 set_if_missing gpg.program "$GPG"
 
 # ---------- 5. gpg-agent ----------
-GNUPG_DIR="$HOME/.gnupg"
+# Samme nøkkelmappe som gpg selv bruker, også når GNUPGHOME er satt.
+GNUPG_DIR="${GNUPGHOME:-$HOME/.gnupg}"
 AGENT_CONF="$GNUPG_DIR/gpg-agent.conf"
 umask 077
 
