@@ -46,9 +46,14 @@ local_resource(
     labels=['backend'],
 )
 
-wiremock_jar = str(local('find ~/.gradle/caches -name "wiremock-standalone-3.13.2.jar" | grep -v sources | head -1')).strip()
+# WireMock-jar: bruk Gradle-cachen hvis den finnes, ellers last ned fra Maven Central
+# til .cache/ (gitignorert). Versjonen leses fra nav-persondata-api sin versjonskatalog.
+wiremock_version = str(local("sed -n 's/^wiremock = \"\\(.*\\)\"/\\1/p' repos/nav-persondata-api/gradle/libs.versions.toml | head -1", quiet=True)).strip() or '3.13.2'
+wiremock_jar_name = 'wiremock-standalone-' + wiremock_version + '.jar'
+wiremock_jar = str(local('find ~/.gradle/caches -name "' + wiremock_jar_name + '" 2>/dev/null | head -1', quiet=True)).strip()
 if not wiremock_jar:
-    fail("wiremock-standalone-3.13.2.jar ikke funnet i ~/.gradle/caches. Kjør: cd repos/nav-persondata-api && ./gradlew test")
+    wiremock_jar = '.cache/' + wiremock_jar_name
+    local('mkdir -p .cache && if [ ! -s ' + wiremock_jar + ' ]; then curl -fsSL -o ' + wiremock_jar + '.tmp https://repo1.maven.org/maven2/org/wiremock/wiremock-standalone/' + wiremock_version + '/' + wiremock_jar_name + ' && mv ' + wiremock_jar + '.tmp ' + wiremock_jar + '; fi')
 
 # WireMock for nav-persondata-api — mocker alle nedstrøms-API-er (PDL, NOM, AAREG, m.fl.)
 # nav-persondata-api forventer WireMock på port 7164 (${WIREMOCK_PORT:7164})
