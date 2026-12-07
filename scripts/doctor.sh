@@ -11,6 +11,7 @@ NC='\033[0m'
 
 ERRORS=0
 INSTALLED=0
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 ok()   { echo -e "  ${GREEN}✓${NC}  $1"; }
 warn() { echo -e "  ${YELLOW}⚠${NC}  $1"; }
@@ -374,6 +375,12 @@ if command -v gh &>/dev/null; then
 fi
 
 echo ""
+echo -e "${BOLD}GPG-signering:${NC}"
+if ! "$SCRIPT_DIR/setup-git-signing.sh" --status; then
+    ERRORS=$((ERRORS + 1))
+fi
+
+echo ""
 echo -e "${BOLD}Docker:${NC}"
 check_cmd "docker" "brew install --cask docker" "docker" "true"
 if command -v docker &>/dev/null; then
@@ -452,7 +459,6 @@ check_pnpm
 
 echo ""
 echo -e "${BOLD}MCP-servere:${NC}"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if mcp_missing="$("$SCRIPT_DIR/setup-mcp.sh" --check --agent "$AGENT" 2>/dev/null)"; then
     if [[ -n "$mcp_missing" ]]; then echo "$mcp_missing"; else ok "Alle MCP-servere i mcp-servere.txt er satt opp"; fi
 else

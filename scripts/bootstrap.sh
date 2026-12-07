@@ -240,6 +240,12 @@ fi
 # ~/.npmrc, cplt-config, git clone og ~/.kube/config). Derfor kjøres det her,
 # før agenten starter, og skillen watson-setup verifiserer bare resultatet.
 echo ""
+echo -e "${BOLD}GPG-signering av commits:${NC}"
+if ! ./scripts/setup-git-signing.sh; then
+    echo -e "  ${YELLOW}⚠${NC}  GPG-signering er ikke ferdig satt opp. Kjør ./scripts/setup-git-signing.sh på nytt når feilen er rettet."
+fi
+
+echo ""
 echo -e "${BOLD}Verktøy (doctor.sh):${NC}"
 ./scripts/doctor.sh --agent "$AGENT" || fail "doctor.sh fant feil. Rett dem og kjør bootstrap.sh på nytt."
 
