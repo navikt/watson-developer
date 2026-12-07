@@ -67,6 +67,8 @@ MCP-serverne ikke satt opp.
 | [tilt](https://docs.tilt.dev/install.html)                           | `brew install tilt`                 | Lokal utviklingsserver                                        |
 | [kubectl](https://kubernetes.io/docs/tasks/tools/)                   | `brew install kubectl`              | Kubernetes-klient                                             |
 | [gcloud](https://cloud.google.com/sdk/docs/install)                  | se lenke                            | GCP-autentisering og secrets                                  |
+| [naisdevice](https://doc.nais.io/operate/naisdevice/)                | `brew tap nais/tap && brew trust nais/tap && brew install naisdevice` | Tilgang til Nais-klustre        |
+| [nais CLI](https://doc.nais.io/operate/cli/)                         | `brew install nais` (fra `nais/tap`) | Nais-kommandoer fra terminalen                               |
 | [k9s](https://k9scli.io/topics/install/)                             | `brew install k9s`                  | Kubernetes dashboard (valgfritt)                              |
 | Java 21                                                              | `brew install --cask temurin@21`    | watson-admin-api, nav-persondata-api                          |
 | Node.js LTS                                                          | `brew install n`, så `n lts` med `N_PREFIX=$HOME/n` | watson-sak-frontend, watson-sok               |

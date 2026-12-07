@@ -410,6 +410,27 @@ check_agent
 
 echo ""
 echo -e "${BOLD}GCP og Kubernetes-administrasjon:${NC}"
+# nais/tap må være tappet og trusted før Homebrew installerer fra den
+nais_tap() {
+    [[ -z "${__CPLT_WRAPPED:-}" ]] && command -v brew &>/dev/null || return 1
+    brew tap nais/tap &>/dev/null && brew trust nais/tap &>/dev/null
+}
+if command -v nais &>/dev/null; then
+    ok "nais ($(command -v nais))"
+elif nais_tap && brew_install "nais/tap/nais" && command -v nais &>/dev/null; then
+    ok "nais ($(command -v nais)) — auto-installert"
+    INSTALLED=$((INSTALLED + 1))
+else
+    fail "nais er ikke installert — brew tap nais/tap && brew trust nais/tap && brew install nais"
+fi
+if [[ -d "/Applications/naisdevice.app" ]]; then
+    ok "naisdevice (/Applications/naisdevice.app)"
+elif nais_tap && brew_install "nais/tap/naisdevice" "true" && [[ -d "/Applications/naisdevice.app" ]]; then
+    ok "naisdevice — auto-installert"
+    INSTALLED=$((INSTALLED + 1))
+else
+    fail "naisdevice er ikke installert — brew tap nais/tap && brew trust nais/tap && brew install naisdevice"
+fi
 check_cmd "gcloud" "se https://cloud.google.com/sdk/docs/install" "google-cloud-sdk" "true"
 if command -v k9s &>/dev/null; then
     ok "k9s (valgfritt — installert)"
