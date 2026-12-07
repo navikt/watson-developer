@@ -33,10 +33,13 @@ Manuell sjekkliste:
 - [ ] `tilt` — `brew install tilt`
 - [ ] `kubectl` — `brew install kubectl`
 - [ ] `gcloud` — [installer fra Google](https://cloud.google.com/sdk/docs/install)
+- [ ] naisdevice og `nais` — `brew tap nais/tap && brew trust nais/tap && brew install naisdevice nais`
 - [ ] `k9s` — `brew install k9s` (valgfritt, men anbefalt)
 - [ ] Java 21 — `brew install --cask temurin@21`
-- [ ] Node.js LTS — `brew install node`
-- [ ] pnpm — `corepack enable` (etter Node er installert)
+- [ ] Node.js LTS — `brew install n`, sett `export N_PREFIX="$HOME/n"` i `~/.zshrc` og kjør `n lts`
+- [ ] pnpm — `npm install -g corepack && corepack enable`
+- [ ] Python 3.11+ — `brew install python@3.12`, med `$(brew --prefix python@3.12)/libexec/bin` først i PATH
+- [ ] Tilgang til GitHub Packages — `./scripts/setup-npm-auth.sh`
 
 ---
 

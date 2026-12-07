@@ -43,16 +43,28 @@ Line Tools åpner `git clone` en installasjonsdialog i stedet for å klone.
 `bootstrap.sh` spør hvilken agent du vil bruke: [opencode](https://opencode.ai/v2/docs)
 (standard), [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli)
 eller [pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent). Du kan
-også velge med `./scripts/bootstrap.sh --agent copilot`. Skriptet installerer
-Homebrew, git, gh og agenten, logger deg inn på GitHub og starter agenten i
-repoet. Når agenten har startet, skriver du:
+også velge med `./scripts/bootstrap.sh --agent copilot`.
+
+Skriptet gjør hele oppsettet før agenten starter:
+
+- installerer Homebrew, git, gh og agenten, og logger deg inn på GitHub
+- installerer resten av verktøyene med `doctor.sh`, blant annet Docker, kind,
+  tilt, Node (med `n` i `~/n`), pnpm, Java, naisdevice og nais
+- setter opp tilgang til GitHub Packages uten token i klartekst
+- kloner repoene og oppretter kind-klusteret
+
+Agenten kjører i cplt-sandboxen og får ikke lov til å installere eller klone
+noe selv. Skriptet kan be om passord og åpne nettleseren underveis. Det kan kjøres på
+nytt og hopper over det som allerede er på plass. Når agenten har startet,
+skriver du:
 
 ```text
 Kjør skillen watson-setup
 ```
 
-Skillen installerer resten av verktøyene, kloner repoene og oppretter
-kind-klusteret. Start lokalmiljøet med `./start` når den er ferdig.
+Skillen sjekker at alt er på plass, og forteller hva du må kjøre i en vanlig
+terminal hvis noe mangler. Åpne en ny terminal, så får du med endringene i
+`~/.zshrc`. Start lokalmiljøet med `./start`.
 
 For manuelt oppsett, se [docs/SETUP.md](docs/SETUP.md).
 
