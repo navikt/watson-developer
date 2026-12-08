@@ -249,6 +249,7 @@ watson-developer/
 ├── k8s/watson-admin-api/
 ├── scripts/
 │   ├── clone-repos.sh
+│   ├── setup-confluence.sh
 │   ├── setup-kind.sh
 │   ├── setup-npm-auth.sh
 │   ├── sync-repos.sh
