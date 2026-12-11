@@ -4,3 +4,5 @@
 com.figma/figma-mcp
 # Aha!: saker, status og tildeling
 io.aha/aha-mcp
+# Nais: plattform
+io.github.nais/nais-mcp
