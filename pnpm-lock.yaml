@@ -9,16 +9,16 @@ importers:
   .:
     devDependencies:
       '@navikt/fnr-guard':
-        specifier: 1.0.0
-        version: 1.0.0
+        specifier: 1.1.0
+        version: 1.1.0
 
 packages:
 
-  '@navikt/fnr-guard@1.0.0':
-    resolution: {integrity: sha512-rXdt2LU//lbanOggTsvfQhIbArlkSmU79mNOlKjqF9Vmw/F3uSwxfHmS5yqwsI8tzs1OENXdiBZzyBfqKl5Eig==, tarball: https://npm.pkg.github.com/download/@navikt/fnr-guard/1.0.0/1d07c030ceec89b14ff50c7b37932cc2ea201417}
+  '@navikt/fnr-guard@1.1.0':
+    resolution: {integrity: sha512-1BCFaCLnR8ouzOu2abwMAfnK5hhCRnQ52Ow9d7/YHOuD8mJQkEbj/oyroaAM38Gpwb7gX469abEM4b3gYOJO6w==, tarball: https://npm.pkg.github.com/download/@navikt/fnr-guard/1.1.0/84bd807d4916d9564214fede4318a93e5931f835}
     engines: {node: '>=20'}
     hasBin: true
 
 snapshots:
 
-  '@navikt/fnr-guard@1.0.0': {}
+  '@navikt/fnr-guard@1.1.0': {}
