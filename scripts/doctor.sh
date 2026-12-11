@@ -410,6 +410,7 @@ echo -e "${BOLD}AI-verktøy:${NC}"
 check_python_version
 check_cmd "cplt" "brew install navikt/tap/cplt" "navikt/tap/cplt"
 check_cmd "nav-pilot" "brew install navikt/tap/nav-pilot" "navikt/tap/nav-pilot"
+check_cmd "nais" "brew install nais/tap/nais" "nais/tap/nais"
 
 echo ""
 echo -e "${BOLD}Agent ($AGENT):${NC}"
