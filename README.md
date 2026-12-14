@@ -153,6 +153,7 @@ mens tekstfiltre velger den første profilen som matcher:
 ./start øst
 ./start øst leder
 ./start leder vest
+./start holmes
 ```
 
 `utreder` og `vanlig` er aliaser for `saksbehandler`, og flere tekstfiltre kan
@@ -225,6 +226,9 @@ backenden logger deg inn som:
 | `saksbehandler-vest-2`            | Gunnar Granskeren  | `L900005` | Nav Kontroll Vest Seksjon 2    | Nei    |
 | `saksbehandler-tipsmottak`        | Tina Tipsmottaker  | `L900007` | Tipsmottak                     | Nei    |
 | `leder-tipsmottak`                | Tor Tipssjef       | `L900008` | Øst Seksjon 2 og Tipsmottak    | Ja     |
+| `holmes`                          | Bjarte Byråkratsen | `L999999` | Nav Kontroll Analyse Seksjon 1 | Nei    |
+
+`holmes` er Bjarte med Holmes-gruppen i tillegg, så du kan korrigere saker under «Korriger sak».
 
 De fire lederprofilene og saksbehandlerne under dem gjør det mulig å teste overføring av saker
 mellom saksbehandlere i samme enhet og på tvers av enheter (Analyse/Øst/Vest/Tipsmottak). Tipsmottak finnes bare i Watson. Tina tilhører Øst i NOM, men backenden gir
