@@ -49,7 +49,9 @@ resolve_agent() {
     elif [[ -n "${WATSON_AGENT:-}" ]]; then
         AGENT="$WATSON_AGENT"
     elif [[ -f "$agent_file" ]]; then
-        IFS= read -r AGENT < "$agent_file" || AGENT=""
+        # cplt-sandboxen kan nekte lesing av filen. Faller da tilbake til opencode.
+        IFS= read -r AGENT 2>/dev/null < "$agent_file" || AGENT=""
+        [[ -n "$AGENT" ]] || AGENT="opencode"
     else
         AGENT="opencode"
     fi

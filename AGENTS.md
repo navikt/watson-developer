@@ -44,10 +44,11 @@ Watson-spesifikt innhold: agenten `vaktmester`, skillene
 `aha-oppgave`, `analytics-taxonomy`, `explain-diff-html`, `repo-activity-research`,
 `unleash-feature-toggle`, `watson-setup`, og extensionen `auto-format`.
 
-Endre Watson-spesifikt innhold i `navikt/watson-agentpakke`, ikke her. Kjør
-`nav-pilot sync --apply --force` i en vanlig terminal utenfor cplt-sandboxen
-for å hente oppdateringer (hooks og extensions kan ikke skrives inne i
-sandboxen).
+Endre Watson-spesifikt innhold i `navikt/watson-agentpakke`, ikke her.
+`./sync.sh` sjekker til slutt om agentpakka har en ny versjon, uten å skrive
+noe. Oppdater på en egen branch i en vanlig terminal utenfor cplt-sandboxen
+med `nav-pilot sync --repo --apply` (hooks og extensions kan ikke skrives inne
+i sandboxen), og lag en PR.
 
 ## Plattform og autentisering
 
@@ -117,6 +118,12 @@ Ikke legg til Kotlin-, TypeScript- eller Java-filer her. Applikasjonene bor i si
 - Aldri commit direkte til `main`
 - Opprett bare branch i repoer som faktisk endres
 - Commit underveis. Ikke samle alt i én stor commit
+
+### Brukerveiledningen i watson-guide
+
+Når en endring gjør noe brukerne ser eller gjør annerledes (ny funksjon, endret flyt, ny tekst, ny historikkhendelse), sjekk om `repos/watson-guide` beskriver det. Oppdater guiden i en egen PR hvis den blir feil eller mangler noe. Si det til brukeren hvis du lar være, og hvorfor.
+
+Guiden skal ikke merges før endringen er ute i produksjon. Skriv det i PR-beskrivelsen.
 
 ### Pull requests
 

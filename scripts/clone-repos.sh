@@ -32,6 +32,12 @@ NC='\033[0m'
 echo "📁 Kloner watson-repoer til: $REPOS_DIR"
 echo ""
 
+# pnpm install henter @navikt-pakker fra GitHub Packages via ${NODE_AUTH_TOKEN} i ~/.npmrc
+if [[ -z "${NODE_AUTH_TOKEN:-}" ]] && command -v gh &>/dev/null; then
+  NODE_AUTH_TOKEN="$(gh auth token 2>/dev/null || true)"
+  export NODE_AUTH_TOKEN
+fi
+
 clone_repo() {
   local repo_url="$1"
   local repo_name
@@ -40,12 +46,7 @@ clone_repo() {
   repo_name=$(basename "$repo_url" .git)
   repo_path="$REPOS_DIR/$repo_name"
 
-  if [ -d "$repo_path" ]; then
-    if [ ! -e "$repo_path/.git" ] || ! git -C "$repo_path" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-      echo -e "  ${RED}✗${NC} $repo_name finnes som mappe, men er ikke et Git-repo."
-      echo "  Flytt mappen til en backup utenfor repos/ og kjør skriptet på nytt. Lar mappen stå urørt."
-      return 1
-    fi
+  if [ -d "$repo_path/.git" ]; then
     echo -e "${YELLOW}⟳${NC} $repo_name eksisterer allerede — oppdaterer..."
     if git -C "$repo_path" pull --ff-only --quiet 2>/dev/null; then
       echo -e "  ${GREEN}✓${NC} Oppdatert"
@@ -54,10 +55,22 @@ clone_repo() {
     fi
   else
     echo -e "${GREEN}⬇${NC} Kloner $repo_name..."
+    if [[ -n "${__CPLT_WRAPPED:-}" ]]; then
+      echo -e "  ${RED}✗${NC} cplt-sandboxen stopper git clone (nye .git-mapper er beskyttet). Kjør ./scripts/clone-repos.sh i en vanlig terminal"
+      return 1
+    fi
+    # En mislykket kloning kan etterlate en halvferdig mappe. Den fjernes, så neste forsøk starter rent.
+    if [ -d "$repo_path" ] && [ -z "$(ls -A "$repo_path")" ]; then
+      rmdir "$repo_path"
+    elif [ -d "$repo_path" ] && [ ! -e "$repo_path/.git/HEAD" ]; then
+      echo -e "  ${RED}✗${NC} $repo_path finnes, men er ikke et git-repo. Flytt eller slett mappen og kjør på nytt"
+      return 1
+    fi
     if git clone --quiet "$repo_url" "$repo_path"; then
       echo -e "  ${GREEN}✓${NC} Klonet"
     else
       echo -e "  ${RED}✗${NC} Kloning feilet"
+      [ -e "$repo_path/.git/HEAD" ] || rm -rf "$repo_path"
       return 1
     fi
   fi
@@ -68,7 +81,7 @@ clone_repo() {
     (cd "$repo_path" && bash setup.sh)
   fi
 
-  if [[ "$repo_name" == "watson-sak-frontend" || "$repo_name" == "watson-sok" ]]; then
+  if [[ "$repo_name" == "watson-sak-frontend" || "$repo_name" == "watson-sok" || "$repo_name" == "watson-guide" ]]; then
     echo -e "  ${YELLOW}📦${NC} Installerer frontend-avhengigheter..."
     (cd "$repo_path" && pnpm install --frozen-lockfile)
   fi

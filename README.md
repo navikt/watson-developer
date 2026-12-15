@@ -59,6 +59,8 @@ Se [lokalmiljøoversikten](docs/LOKALMILJO.md) for oppstart og verifisering.
 
 ## Kom i gang
 
+> **Designer eller ikke-utvikler?** Les [Kom i gang uten å kode](docs/onboarding/uten-kode.md).
+
 Kjør dette i Terminal på Macen din:
 
 ```bash
@@ -75,16 +77,28 @@ Line Tools åpner `git clone` en installasjonsdialog i stedet for å klone.
 `bootstrap.sh` spør hvilken agent du vil bruke: [opencode](https://opencode.ai/v2/docs)
 (standard), [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli)
 eller [pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent). Du kan
-også velge med `./scripts/bootstrap.sh --agent copilot`. Skriptet installerer
-Homebrew, git, gh og agenten, logger deg inn på GitHub og starter agenten i
-repoet. Når agenten har startet, skriver du:
+også velge med `./scripts/bootstrap.sh --agent copilot`.
+
+Skriptet gjør hele oppsettet før agenten starter:
+
+- installerer Homebrew, git, gh og agenten, og logger deg inn på GitHub
+- installerer resten av verktøyene med `doctor.sh`, blant annet Docker, kind,
+  tilt, Node (med `n` i `~/n`), pnpm, Java, naisdevice og nais
+- setter opp tilgang til GitHub Packages uten token i klartekst
+- kloner repoene og oppretter kind-klusteret
+
+Agenten kjører i cplt-sandboxen og får ikke lov til å installere eller klone
+noe selv. Skriptet kan be om passord og åpne nettleseren underveis. Det kan kjøres på
+nytt og hopper over det som allerede er på plass. Når agenten har startet,
+skriver du:
 
 ```text
 Kjør skillen watson-setup
 ```
 
-Skillen installerer resten av verktøyene, kloner repoene og oppretter
-kind-klusteret. Start lokalmiljøet med `./start` når den er ferdig.
+Skillen sjekker at alt er på plass, og forteller hva du må kjøre i en vanlig
+terminal hvis noe mangler. Åpne en ny terminal, så får du med endringene i
+`~/.zshrc`. Start lokalmiljøet med `./start`.
 
 For manuelt oppsett, se [docs/SETUP.md](docs/SETUP.md).
 
@@ -132,7 +146,7 @@ Det endrer ikke brancher, arbeidsfiler eller globale Git-innstillinger.
 
 ## fnr-guard
 
-[fnr-guard](https://github.com/navikt/fnr-guard) stopper commits som inneholder gyldige fødselsnumre eller D-numre, i `watson-developer` og i alle repoene under `repos/`. `clone-repos.sh` og `sync.sh` installerer den. Den hentes som devDependency fra GitHub Packages, så `~/.npmrc` må ha et token med `read:packages` (se [fnr-guard-README](https://github.com/navikt/fnr-guard#før-du-starter-tilgang-til-github-packages)).
+[fnr-guard](https://github.com/navikt/fnr-guard) stopper commits som inneholder gyldige fødselsnumre eller D-numre, i `watson-developer` og i alle repoene under `repos/`. `clone-repos.sh` og `sync.sh` installerer den. Den hentes som devDependency fra GitHub Packages. `./scripts/setup-npm-auth.sh` setter opp tilgangen (kjøres av `bootstrap.sh` og `doctor.sh`).
 
 ```bash
 ./scripts/install-git-hooks.sh           # installer på nytt
@@ -173,10 +187,41 @@ mens tekstfiltre velger den første profilen som matcher:
 ./start øst
 ./start øst leder
 ./start leder vest
+./start holmes
 ```
 
 `utreder` og `vanlig` er aliaser for `saksbehandler`, og flere tekstfiltre kan
 kombineres i valgfri rekkefølge. Ugyldige filtre avslutter med en feilmelding.
+
+---
+
+## Lokale adresser
+
+Når Tilt kjører, finner du alt her. Tilt UI viser også om hver tjeneste er oppe.
+
+### Apper (for designere og andre som vil se løsningen)
+
+| App                 | Adresse                                        | Hva                                          |
+| ------------------- | ---------------------------------------------- | -------------------------------------------- |
+| Watson Sak          | [localhost:5174](http://localhost:5174)        | Saksbehandling av kontrollsaker              |
+| Watson Søk          | [localhost:5173](http://localhost:5173)        | Oppslag på personer                          |
+| Watson Guide        | [localhost:5175](http://localhost:5175)        | Veiledninger for Watson                      |
+| Tilt UI             | [localhost:10350](http://localhost:10350)      | Status, logger og restart av alle tjenester  |
+
+Hvilken bruker du er logget inn som i Watson Sak, styres av `BRUKERPROFIL`. Se
+[Lokal ledervisning](#lokal-ledervisning).
+
+### Backend og infrastruktur
+
+| Tjeneste                    | Adresse                                                                          |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| watson-admin-api            | [localhost:8080/swagger-ui](http://localhost:8080/swagger-ui/index.html), [health](http://localhost:8080/actuator/health) |
+| nav-persondata-api          | [localhost:8081/actuator/health](http://localhost:8081/actuator/health)          |
+| watson-pdfgen               | [localhost:8082/internal/is_ready](http://localhost:8082/internal/is_ready)      |
+| watson-gotenberg            | [localhost:8083/health](http://localhost:8083/health)                            |
+| mock-oauth2-server          | [localhost:8090](http://localhost:8090)                                          |
+| WireMock (nav-persondata-api) | [localhost:7164/__admin/mappings](http://localhost:7164/__admin/mappings)      |
+| PostgreSQL                  | `localhost:5432`                                                                 |
 
 ---
 
@@ -215,6 +260,9 @@ backenden logger deg inn som:
 | `saksbehandler-vest-2`            | Gunnar Granskeren  | `L900005` | Nav Kontroll Vest Seksjon 2    | Nei    |
 | `saksbehandler-tipsmottak`        | Tina Tipsmottaker  | `L900007` | Tipsmottak                     | Nei    |
 | `leder-tipsmottak`                | Tor Tipssjef       | `L900008` | Øst Seksjon 2 og Tipsmottak    | Ja     |
+| `holmes`                          | Bjarte Byråkratsen | `L999999` | Nav Kontroll Analyse Seksjon 1 | Nei    |
+
+`holmes` er Bjarte med Holmes-gruppen i tillegg, så du kan korrigere saker under «Korriger sak».
 
 De fire lederprofilene og saksbehandlerne under dem gjør det mulig å teste overføring av saker
 mellom saksbehandlere i samme enhet og på tvers av enheter (Analyse/Øst/Vest/Tipsmottak). Tipsmottak finnes bare i Watson. Tina tilhører Øst i NOM, men backenden gir
@@ -240,6 +288,7 @@ watson-developer/
 ├── scripts/
 │   ├── clone-repos.sh
 │   ├── setup-kind.sh
+│   ├── setup-npm-auth.sh
 │   ├── sync-repos.sh
 │   ├── start.sh
 │   ├── start-sak-frontend.sh
@@ -269,6 +318,7 @@ watson-developer/
 | [docs/arkitektur/](docs/arkitektur/README.md)                  | Systemkart, autentisering og dataflyt            |
 | [docs/domene/ordbok.md](docs/domene/ordbok.md)                 | Domenebegreper og forkortelser                   |
 | [docs/onboarding/sjekkliste.md](docs/onboarding/sjekkliste.md) | Sjekkliste for nye utviklere                     |
+| [docs/onboarding/uten-kode.md](docs/onboarding/uten-kode.md)   | Kom i gang for designere og andre som ikke koder |
 
 ---
 

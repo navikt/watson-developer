@@ -6,6 +6,8 @@ data:
   # "groups" bruker dev-objekt-ID-ene til 0000-CA-kontroll-Watson (31c87a57-…) og
   # 0000-CA-kontroll-Watson-Leder (994520b2-…). De må stemme med GRUPPER i
   # watson-admin-api sin application-local.yml (se Grupper.kt).
+  # Profilen «holmes» er Bjarte med 0000-CA-kontroll-Watson-Holmes (662f873c-…) i tillegg,
+  # så korrigering av stegbytter (TH-226) kan testes lokalt.
   # Unntak: mappingen for client_id=nav-persondata-api gir tokenet til lokal
   # watson-sok og beholder GA-gruppene Basic (222dedb1-…) og Utvidet (b734a20d-…).
   JSON_CONFIG: |
@@ -77,6 +79,20 @@ data:
                 "preferred_username": "bjarte.byrakratsen@nav.no",
                 "oid": "00000000-0000-0000-0000-000000000001",
                 "groups": ["31c87a57-a338-4e12-87d7-8be2c39e8c53"],
+                "exp": 2147483647
+              }
+            },
+            {
+              "requestParam": "login_hint",
+              "match": "holmes",
+              "claims": {
+                "aud": ["watson-admin-api"],
+                "sub": "local-dev-user",
+                "NAVident": "L999999",
+                "name": "Bjarte Byråkratsen",
+                "preferred_username": "bjarte.byrakratsen@nav.no",
+                "oid": "00000000-0000-0000-0000-000000000001",
+                "groups": ["31c87a57-a338-4e12-87d7-8be2c39e8c53", "662f873c-f49d-4b0b-b877-9d479fcb2169"],
                 "exp": 2147483647
               }
             },

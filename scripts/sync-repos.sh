@@ -135,4 +135,26 @@ else
   fi
 fi
 
+echo ""
+echo "🤖 Agentpakke"
+# Bare sjekk, ikke skriv. Agentfilene og lockfila er sjekket inn, så --apply ville
+# gitt ukommiterte endringer på main, og neste sync hopper da over watson-developer.
+# --repo hindrer at brukerens globale installasjon (~/.copilot) blir berørt.
+if ! command -v nav-pilot >/dev/null 2>&1; then
+  echo -e "  ${YELLOW}⚠${NC}  nav-pilot er ikke installert. Kan ikke sjekke agentpakka"
+else
+  agentpakke_status=0
+  (cd "$ROOT_REPO_DIR" && nav-pilot sync --repo >/dev/null 2>&1) || agentpakke_status=$?
+  case "$agentpakke_status" in
+    0) echo -e "  ${GREEN}✓${NC} Oppdatert" ;;
+    1)
+      echo -e "  ${YELLOW}⚠${NC}  Ny versjon av agentpakka er tilgjengelig. Oppdater på en egen branch i en vanlig terminal utenfor sandboxen:"
+      echo "     git switch -c chore/oppdater-agentpakke && nav-pilot sync --repo --apply"
+      echo "     Commit endringene og lag en PR. Start nav-pilot på nytt etter merge"
+      ;;
+    *) echo -e "  ${YELLOW}⚠${NC}  Kunne ikke sjekke agentpakka. Kjør nav-pilot sync --repo for detaljer" ;;
+  esac
+fi
+
+echo ""
 echo "✅ Alle repoer er oppdatert!"

@@ -45,6 +45,7 @@ PROFILE_IDS=(
     "saksbehandler-vest-2"
     "saksbehandler-tipsmottak"
     "leder-tipsmottak"
+    "holmes"
 )
 PROFILE_LABELS=(
     "Bjarte Byråkratsen — saksbehandler, Analyse (default)"
@@ -57,6 +58,7 @@ PROFILE_LABELS=(
     "Gunnar Granskeren — saksbehandler, Vest"
     "Tina Tipsmottaker — saksbehandler, Tipsmottak"
     "Tor Tipssjef — leder, Øst og Tipsmottak"
+    "Bjarte Byråkratsen — saksbehandler, Analyse, med i Team Holmes (kan korrigere saker)"
 )
 
 print_usage() {
@@ -67,6 +69,7 @@ print_usage() {
     echo "  ./start leder"
     echo "  ./start øst leder"
     echo "  ./start saksbehandler vest"
+    echo "  ./start holmes"
 }
 
 select_profile_from_arguments() {
@@ -102,6 +105,15 @@ select_profile_from_arguments() {
                 ;;
             analyse|øst|vest|tipsmottak)
                 unit_filter="$argument"
+                ;;
+            holmes)
+                if [ "$#" -ne 1 ]; then
+                    echo "FEIL: holmes kan ikke kombineres med andre filtre." >&2
+                    return 1
+                fi
+                BRUKERPROFIL="holmes"
+                label="${PROFILE_LABELS[$((${#PROFILE_IDS[@]} - 1))]}"
+                return 0
                 ;;
             *)
                 echo "FEIL: Ukjent profilfilter: $argument" >&2

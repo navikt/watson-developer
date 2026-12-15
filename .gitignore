@@ -5,3 +5,5 @@
 /repos/
 node_modules/
 /.local/
+.github/**/*.md.orig
+/.cache/
