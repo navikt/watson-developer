@@ -16,6 +16,42 @@ data:
       "httpServer": "NettyWrapper",
       "tokenCallbacks": [
         {
+          "issuerId": "dsop-azure",
+          "requestMappings": [
+            {
+              "requestParam": "client_id",
+              "match": "dsop-local",
+              "claims": {
+                "aud": ["dsop-local"],
+                "azp": "dsop-local",
+                "sub": "dsop-local-caseworker",
+                "NAVident": "Z000001",
+                "name": "Syntetisk Saksbehandler",
+                "given_name": "Syntetisk",
+                "family_name": "Saksbehandler",
+                "preferred_username": "saksbehandler@example.invalid",
+                "ipaddr": "127.0.0.1",
+                "groups": ["dsop-local"]
+              }
+            }
+          ]
+        },
+        {
+          "issuerId": "dsop-tokenx",
+          "requestMappings": [
+            {
+              "requestParam": "client_id",
+              "match": "dsop-local",
+              "claims": {
+                "aud": ["dsop-local"],
+                "sub": "dsop-local-bank",
+                "pid": "00000000000",
+                "acr": "Level4"
+              }
+            }
+          ]
+        },
+        {
           "issuerId": "azuread",
           "requestMappings": [
             {
