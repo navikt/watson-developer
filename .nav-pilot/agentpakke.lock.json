@@ -28,6 +28,7 @@
     "golang": "instruction",
     "golang-service": "prompt",
     "innblikk": "skill",
+    "innsikt-grafer": "skill",
     "jackson-3-migration": "skill",
     "java-to-kotlin": "skill",
     "kafka": "agent",
