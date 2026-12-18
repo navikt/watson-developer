@@ -9,6 +9,39 @@ Inngangsport og utviklermiljø for **Team Holmes** sin Watson-portefølje.
 
 ---
 
+## Slik henger det sammen
+
+`watson-developer` inneholder ingen applikasjonskode og bygger ingen apper selv. Repoet samler skript, dokumentasjon og Tilt-oppsett for lokal kjøring. Selve applikasjonene klones inn i `repos/` (git-ignorert her). Hver mappe i `repos/` er et eget Git-repo med egne brancher, PR-er og bygg.
+
+### Lokal kjøring med Tilt
+
+`./start` velger en lokal brukerprofil og kjører `tilt up`. Tilt starter miljøet i tre lag for å unngå tunge imagebygg når du endrer kode:
+
+- `kind` (lokalt Kubernetes-cluster) kjører `postgres` og `mock-oauth2-server`.
+- Docker-containere kjører PDF-tjenestene (`watson-pdfgen`, `watson-gotenberg` og `dsop-pdfgen`).
+- Lokale prosesser på Macen kjører appene direkte fra `repos/`. Backends starter med `./gradlew bootRun`, og frontends henter mock-token fra `localhost:8090` og kjører `pnpm run dev:local`.
+
+Tilt restarter ikke tjenestene automatisk når du endrer kode. Restart i Tilt UI (`http://localhost:10350`) eller med `tilt trigger <tjenestenavn>`. Mer om oppsettet står i [docs/LOKALMILJO.md](docs/LOKALMILJO.md).
+
+### Bygg, test og deploy
+
+`watson-developer` har bare GitHub Actions for fødselsnummersjekk (`fnr-guard`) og daglig vaktrapport til Slack. Bygg, tester og deploy skjer i hvert enkelt repo under `repos/`:
+
+| Del | Lokal sjekk før PR | CI og deploy i GitHub Actions |
+| --- | --- | --- |
+| Frontend (`watson-sak-frontend`, `watson-sok`) | `pnpm run verify` (vitest, oxlint, oxfmt, tsc og knip) | PR kjører sjekker og Playwright. Merge til `main` deployer til `dev` (eller bruk deploy-knappen i PR-en). Ny GitHub Release deployer til `prod`. |
+| Backend (`watson-admin-api`, `nav-persondata-api`) | `./gradlew build` (krever at Docker kjører for Testcontainers) | PR kjører `./gradlew build`. Merge til `main` deployer til `dev`. Ny GitHub Release deployer til `prod`. |
+
+### Daglige kommandoer
+
+Kjør disse fra `watson-developer` i en vanlig terminal (utenfor `cplt`-sandboxen):
+
+- `./sync.sh` henter siste `main`/`master` i `watson-developer` og i alle repoer under `repos/` uten lokale endringer.
+- `./start` (eller for eksempel `./start leder`) starter hele lokalmiljøet i Tilt.
+- `./scripts/doctor.sh` sjekker at Java, Node, pnpm, Docker, kind, tokens og git-hooks er i orden.
+
+---
+
 ## Portefølje
 
 | Repo                                                                 | Teknologi               | Beskrivelse                                            | Dokumentasjon                                                                         |
