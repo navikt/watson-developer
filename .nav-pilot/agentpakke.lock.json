@@ -1,7 +1,7 @@
 {
   "contractVersion": "1",
   "source": "navikt/watson-agentpakke",
-  "sha": "81ff6b3447fb489a928df28afda5a1239c7fbab9",
+  "sha": "f820eab2d6e9f47bbfac86bdc9d4f7f36c97a41a",
   "items": {
     "accessibility": "instruction",
     "aha-oppgave": "skill",
@@ -28,6 +28,7 @@
     "golang": "instruction",
     "golang-service": "prompt",
     "innblikk": "skill",
+    "innsikt-grafer": "skill",
     "jackson-3-migration": "skill",
     "java-to-kotlin": "skill",
     "kafka": "agent",

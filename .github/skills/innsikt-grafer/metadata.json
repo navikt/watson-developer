@@ -1,0 +1,10 @@
+{
+  "description": "Skriv BigQuery-SQL for grafer i Innblikk (Navs Umami-baserte nettstatistikk) for hvilken som helst app. Bruk når du lager eller retter en graf, et dashboard eller en metrikk i Innblikk, eller når tall fra Umami virker rare.",
+  "domain": "analytics",
+  "tags": ["innblikk", "umami", "bigquery", "sql", "metabase", "dashboard", "grafer", "statistikk"],
+  "examples": [
+    "Lag en graf over antall søk per uke i watson-sok",
+    "Grupper denne Innblikk-spørringen på hovedavdeling",
+    "Hvorfor viser Innblikk så få unike besøkende?"
+  ]
+}

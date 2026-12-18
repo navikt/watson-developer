@@ -1,9 +1,9 @@
 {
   "collection": "watson-agentpakke",
-  "version": "2026.12.07-102229-bbe707e",
+  "version": "2026.12.14-110923-4ab6e7a",
   "scope": "repo",
   "source_repo": "navikt/watson-agentpakke",
-  "source_sha": "81ff6b3447fb489a928df28afda5a1239c7fbab9",
+  "source_sha": "f820eab2d6e9f47bbfac86bdc9d4f7f36c97a41a",
   "installed_at": "2026-11-18T12:56:33Z",
   "files": [
     {
@@ -261,6 +261,10 @@
     {
       "path": ".github/skills/innblikk/",
       "hash": "9739597f3c0a2313"
+    },
+    {
+      "path": ".github/skills/innsikt-grafer/",
+      "hash": "d1519e56e3873608"
     },
     {
       "path": ".github/skills/jackson-3-migration/",
