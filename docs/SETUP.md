@@ -75,6 +75,7 @@ MCP-serverne ikke satt opp.
 | [pnpm](https://pnpm.io/installation)                                 | `npm install -g corepack && corepack enable` | Pakkebehandler for frontend                          |
 | Python 3.11+                                                         | `brew install python@3.12`          | `tomllib` — leser/oppdaterer cplt-config i setup-harness.sh   |
 | Tilgang til GitHub Packages                                          | `./scripts/setup-npm-auth.sh`       | `@navikt`-pakker, blant annet fnr-guard                       |
+| Confluence-tilgang for agenter (valgfritt)                           | `./scripts/setup-confluence.sh`     | Token i Nøkkelring, `CONFLUENCE_TOKEN` i `~/.zshrc` og cplt   |
 
 Kjør `./scripts/doctor.sh` i en vanlig terminal for å installere det som mangler.
 Skriptet bruker Homebrew og legger nødvendige linjer i `~/.zshrc`:
